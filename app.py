@@ -1,21 +1,74 @@
+
 import streamlit as st
 
-st.title("Student Information")
+st.set_page_config(
+    page_title="RVP Dashboard 2.0",
+    page_icon="🔴"
+)
 
-st.header("Personal Details")
-name = st.text_input("Enter your name")
-age = st.number_input("Enter your age", 5, 15)
+st.title("🔴 RVP COMMAND CENTER")
+st.write("Innovation Without Limits")
+st.divider()
 
-st.header("Favourite Subject")
-subject = st.radio("Choose your subject",
-                   ["English", "Maths", "Science"])
+if "tasks" not in st.session_state:
+    st.session_state.tasks = []
 
-like_coding = st.checkbox("Do you like coding?")
+if "completed" not in st.session_state:
+    st.session_state.completed = []
 
-if st.button("Submit"):
-    st.success("Information submitted successfully!")
+menu = st.sidebar.selectbox(
+    "MENU",
+    ["Home", "Task Manager", "Motivation"]
+)
 
-st.write("Name:", name)
-st.write("Age:", age)
-st.write("Subject:", subject)
-st.write("Likes coding:", like_coding)
+if menu == "Home":
+
+    st.header("Welcome to RVP!")
+
+    st.metric("Total Tasks", len(st.session_state.tasks))
+
+    st.metric("Completed", len(st.session_state.completed))
+
+    st.success("RVP System Online!")
+
+elif menu == "Task Manager":
+
+    st.header("My Task Manager")
+
+    task = st.text_input("Enter a new task")
+
+    if st.button("Add Task"):
+        if task:
+            st.session_state.tasks.append(task)
+            st.rerun()
+
+    st.divider()
+
+    for i, item in enumerate(st.session_state.tasks):
+
+        col1, col2, col3 = st.columns(3)
+
+        col1.write(item)
+
+        if col2.button("Complete", key="complete" + str(i)):
+            st.session_state.completed.append(item)
+            st.session_state.tasks.pop(i)
+            st.rerun()
+
+        if col3.button("Delete", key="delete" + str(i)):
+            st.session_state.tasks.pop(i)
+            st.rerun()
+
+    st.subheader("Completed Tasks")
+
+    for item in st.session_state.completed:
+        st.write("✅", item)
+
+elif menu == "Motivation":
+
+    st.header("RVP Motivation")
+
+    st.write("🚀 Never stop learning.")
+    st.write("🔥 Every expert was once a beginner.")
+    st.write("💡 Innovation starts with an idea.")
+
